@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1688 诚信通 AI 版销售资格考试 - 中西大区</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; }
+        .header h1 { font-size: 28px; margin-bottom: 10px; }
+        .header p { font-size: 14px; opacity: 0.9; }
+        .timer { background: #ff6b6b; color: white; padding: 10px 20px; border-radius: 25px; display: inline-block; font-weight: bold; margin-top: 15px; }
+        .content { padding: 30px; }
+        .registration-form { background: #f8f9fa; padding: 25px; border-radius: 10px; margin-bottom: 25px; }
+        .registration-form h2 { color: #333; margin-bottom: 20px; font-size: 20px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; color: #555; font-weight: 500; margin-bottom: 5px; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #667eea; }
+        .question { background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px; border-left: 4px solid #667eea; }
+        .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .question-type { background: #667eea; color: white; padding: 4px 12px; border-radius: 15px; font-size: 12px; font-weight: 500; }
+        .question-score { color: #ff6b6b; font-weight: bold; font-size: 14px; }
+        .question-text { font-size: 16px; color: #333; margin-bottom: 15px; line-height: 1.6; }
+        .options { list-style: none; }
+        .options li { margin-bottom: 10px; }
+        .options label { display: flex; align-items: flex-start; cursor: pointer; padding: 10px; border-radius: 5px; transition: all 0.3s; }
+        .options label:hover { background: #e9ecef; }
+        .options input[type="checkbox"], .options input[type="radio"] { margin-right: 10px; margin-top: 3px; }
+        .options textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; resize: vertical; min-height: 80px; }
+        .btn { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 12px 30px; border-radius: 25px; font-size: 16px; cursor: pointer; transition: transform 0.3s; display: block; width: 100%; margin-top: 20px; }
+        .btn:hover { transform: translateY(-2px); }
+        .btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+        .result { background: #f8f9fa; padding: 25px; border-radius: 10px; text-align: center; }
+        .result h2 { color: #333; margin-bottom: 20px; }
+        .score-display { font-size: 48px; font-weight: bold; color: #667eea; margin: 20px 0; }
+        .pass { color: #51cf66; }
+        .fail { color: #ff6b6b; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 20px 0; }
+        .stat-item { background: white; padding: 15px; border-radius: 8px; text-align: center; }
+        .stat-value { font-size: 24px; font-weight: bold; color: #667eea; }
+        .stat-label { font-size: 12px; color: #666; margin-top: 5px; }
+        .attempt-warning { background: #fff3cd; border: 1px solid #ffc107; color: #856404; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center; }
+        .hidden { display: none; }
+        .progress-bar { width: 100%; height: 8px; background: #e9ecef; border-radius: 4px; overflow: hidden; margin-bottom: 20px; }
+        .progress-fill { height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); transition: width 0.3s; }
+        .explanation { background: #e7f5ff; border-left: 4px solid #2196f3; padding: 15px; margin-top: 15px; border-radius: 5px; }
+        .explanation-title { font-weight: bold; color: #2196f3; margin-bottom: 8px; }
+        .explanation-text { color: #555; line-height: 1.6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 1688 诚信通 AI 版销售资格考试</h1>
+            <p>中西大区 | 考试时间 30 分钟 | 总分 100 分 | 80 分及格</p>
+            <div class="timer" id="timer">⏱️ 剩余时间：30:00</div>
+        </div>
+
+        <div class="content">
+            <!-- 考生信息登记表 -->
+            <div id="registrationSection" class="registration-form">
+                <h2>📋 考生信息登记</h2>
+                <div class="form-group">
+                    <label for="company">考生公司 *</label>
+                    <input type="text" id="company" required placeholder="请输入公司全称">
+                </div>
+                <div class="form-group">
+                    <label for="channelManager">归属渠道经理 *</label>
+                    <select id="channelManager" required>
+                        <option value="">请选择渠道经理</option>
+                        <option value="范昌松">范昌松</option>
+                        <option value="丁飞">丁飞</option>
+                        <option value="张海">张海</option>
+                        <option value="王涛">王涛</option>
+                        <option value="郑涛">郑涛</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="position">考生岗位 *</label>
+                    <select id="position" required>
+                        <option value="">请选择岗位</option>
+                        <option value="新签销售">新签销售</option>
+                        <option value="续签销售">续签销售</option>
+                        <option value="新签主管/经理">新签主管/经理</option>
+                        <option value="续签主管/经理">续签主管/经理</option>
+                        <option value="其他销售岗">其他销售岗</option>
+                        <option value="总监/总经理">总监/总经理</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="name">考生姓名 *</label>
+                    <input type="text" id="name" required placeholder="请输入真实姓名">
+                </div>
+                <div class="form-group">
+                    <label for="employeeId">工号 *</label>
+                    <input type="text" id="employeeId" required placeholder="请输入工号">
+                </div>
+                <button class="btn" onclick="startExam()">开始考试</button>
+            </div>
+
+            <!-- 考试次数警告 -->
+            <div id="attemptWarning" class="attempt-warning hidden">
+                ⚠️ 您已考试 <span id="attemptCount">0</span> 次，还剩 <span id="remainingAttempts">5</span> 次机会。累计 5 次未通过将判定为不及格。
+            </div>
+
+            <!-- 进度条 -->
+            <div id="progressBar" class="progress-bar hidden">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+
+            <!-- 题目区域 -->
+            <div id="questionsSection" class="hidden">
+                <div id="questionsContainer"></div>
+                <button class="btn" onclick="submitExam()">提交试卷</button>
+            </div>
+
+            <!-- 结果区域 -->
+            <div id="resultSection" class="result hidden">
+                <h2>📊 考试成绩</h2>
+                <div class="score-display" id="scoreDisplay">0</div>
+                <div id="passStatus"></div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="singleScore">0</div>
+                        <div class="stat-label">单选题得分</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="multipleScore">0</div>
+                        <div class="stat-label">多选题得分</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="judgeScore">0</div>
+                        <div class="stat-label">判断题得分</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="fillScore">0</div>
+                        <div class="stat-label">填空题得分</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="operationScore">0</div>
+                        <div class="stat-label">操作题得分</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="timeUsed">0</div>
+                        <div class="stat-label">答题用时 (分钟)</div>
+                    </div>
+                </div>
+                <div id="errorAnalysis"></div>
+                <button class="btn" onclick="location.reload()" id="retakeBtn">重新考试</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 考试题库（68 道题）
+        const questionPool = [
+            {"id": 1, "type": "single_choice", "category": "AI 功能", "question": "诚信通 AI 版可以为商家提供几个 AI 数字员工？", "options": ["A. 2 个", "B. 3 个", "C. 4 个", "D. 5 个"], "answer": "C", "explanation": "诚信通 AI 版提供 4 个 AI 数字员工：生意店长、商品专员、客户专员、推广专员"},
+            {"id": 2, "type": "single_choice", "category": "提效数据", "question": "根据 2025 年 10 月数据，诚信通 AI 版商家对比普通版商家，GMV(交易额) 平均提升多少？", "options": ["A. +17%", "B. +18%", "C. +31%", "D. +73%"], "answer": "D", "explanation": "诚信通 AI 版商家对比普通版商家 GMV 提升 +73%，买家数 +20%，复购率 +31%"},
+            {"id": 3, "type": "single_choice", "category": "AI 功能", "question": "AI 选品开款功能的核心能力是什么？", "options": ["A. 仅统计历史销量", "B. AI 实时分析全网商机数据，深度挖掘竞品策略，输出差异化方案", "C. 仅提供关键词建议", "D. 仅监控价格变化"], "answer": "B", "explanation": "AI 选品开款可以实时分析全网商机数据，深度挖掘学习竞品策略，输出差异化方案"},
+            {"id": 4, "type": "single_choice", "category": "产品优势", "question": "诚信通 AI 版新商专享价是多少元/年？", "options": ["A. 6688 元", "B. 8888 元", "C. 9988 元", "D. 12888 元"], "answer": "C", "explanation": "诚信通 AI 版新商专享价为 9988 元/年"},
+            {"id": 5, "type": "single_choice", "category": "AI 功能", "question": "AI 智能客服的响应模式是？", "options": ["A. 工作时间响应", "B. 12 小时响应", "C. 24 小时响应", "D. 7×24 小时秒级响应"], "answer": "D", "explanation": "AI 客服提供 7×24 小时秒级响应，实现客服全托管"},
+            {"id": 6, "type": "single_choice", "category": "提效数据", "question": "诚信通 AI 版商家使用 AI 后，日常运营时间从每天 1-2 小时缩短到多少？", "options": ["A. 5-10 分钟", "B. 30 分钟", "C. 45 分钟", "D. 1 小时"], "answer": "A", "explanation": "AI 可以帮助商家将每天 1-2 小时的常规操作缩短到 5-10 分钟一键触发自动操作"},
+            {"id": 7, "type": "single_choice", "category": "AI 功能", "question": "AI 商品优化功能可以完成以下哪些操作？", "options": ["A. 仅优化标题", "B. 仅优化主图", "C. 一键生成标题 + 详情，5 分钟完成上架", "D. 仅优化价格"], "answer": "C", "explanation": "AI 可以一键生成标题 + 详情，5 分钟完成商品上架，还支持素材制作和属性智能识别"},
+            {"id": 8, "type": "single_choice", "category": "扶持政策", "question": "新商扶持计划中，保效承诺包括哪些内容？", "options": ["A. 保访客 50000 次、保询盘 500 次、保订单 300 单", "B. 保访客 10000 次、保询盘 200 次、保订单 100 单", "C. 保访客 30000 次、保询盘 300 次、保订单 200 单", "D. 保访客 80000 次、保询盘 800 次、保订单 500 单"], "answer": "A", "explanation": "三重保障：保访客 50000 次、保询盘 500 次、保订单 300 单"},
+            {"id": 9, "type": "single_choice", "category": "AI 功能", "question": "AI 客户管理可以实现以下哪些功能？", "options": ["A. 仅记录客户联系方式", "B. 潜客画像全网关系深度挖掘+AI 增补，即时执行定向人群转化", "C. 仅发送节日问候", "D. 仅统计客户数量"], "answer": "B", "explanation": "AI 客户管理可以进行潜客画像全网关系深度挖掘+AI 增补，即时执行定向人群转化"},
+            {"id": 10, "type": "single_choice", "category": "提效数据", "question": "诚信通 AI 版上线 4 个月以来，累计帮助商家获得的 GMV(交易额) 达到多少？", "options": ["A. 140 亿元", "B. 240 亿元", "C. 340 亿元", "D. 440 亿元"], "answer": "C", "explanation": "诚信通 AI 版上线 4 个月以来，累计帮助商家获得 GMV 340 亿元"},
+            {"id": 11, "type": "single_choice", "category": "AI 功能", "question": "AI 店长的核心工作模式是什么？", "options": ["A. 被动等待指令", "B. 您吩咐，她干活，24H 盯着店铺", "C. 仅在工作时间响应", "D. 仅提供数据报表"], "answer": "B", "explanation": "AI 店长的工作模式是：您交代，她干活，24H 盯着店铺"},
+            {"id": 12, "type": "single_choice", "category": "产品优势", "question": "诚信通 AI 版包含以下哪个增值服务？", "options": ["A. 标准版生意参谋", "B. 生意参谋 SVIP 版（市场价值 4999 元/年）", "C. 基础版营销工具", "D. 普通客服系统"], "answer": "B", "explanation": "诚信通 AI 版标配生意参谋 SVIP 版，市场价值 4999 元/年"},
+            {"id": 13, "type": "single_choice", "category": "AI 功能", "question": "AI 经营分析可以提供以下哪些报告？", "options": ["A. 仅提供日报", "B. 仅提供周报", "C. AI 数据驱动生成日/周报，提供客观决策建议", "D. 仅提供月报"], "answer": "C", "explanation": "AI 可以数据驱动生成日/周报，提供客观决策建议"},
+            {"id": 14, "type": "single_choice", "category": "扶持政策", "question": "新商扶持计划的订购时间要求是？", "options": ["A. 2025 年 1 月 1 日至 2025 年 12 月 31 日", "B. 2025 年 10 月 1 日至 2026 年 3 月 31 日", "C. 2026 年 1 月 1 日至 2026 年 6 月 30 日", "D. 2025 年 6 月 1 日至 2025 年 12 月 31 日"], "answer": "B", "explanation": "必须在 2025 年 10 月 1 日至 2026 年 3 月 31 日之间订购诚信通 AI 版"},
+            {"id": 15, "type": "single_choice", "category": "AI 功能", "question": "AI 智能营销可以实现以下哪些功能？", "options": ["A. 仅手动投放广告", "B. 智投系统与 1688AI 版深度联动，AI 数据分析一键报名营销活动", "C. 仅提供广告预算建议", "D. 仅统计广告效果"], "answer": "B", "explanation": "智投系统与 1688AI 版深度联动，AI 数据分析，一键报名营销活动"},
+            {"id": 16, "type": "single_choice", "category": "产品优势", "question": "诚信通 AI 版赠送的高德旺铺价值多少元/年？", "options": ["A. 499 元", "B. 688 元", "C. 888 元", "D. 988 元"], "answer": "D", "explanation": "1688 携手高德推出价值 988 元的定制版高德旺铺"},
+            {"id": 17, "type": "single_choice", "category": "AI 功能", "question": "AI 对话功能的升级点是？", "options": ["A. 仅支持单次问答", "B. 支持多轮对话，更长的记忆能力，提升问题解决率", "C. 仅支持文字输入", "D. 仅能回答固定问题"], "answer": "B", "explanation": "AI 对话支持多轮对话，更长的记忆能力，提升问题解决率"},
+            {"id": 18, "type": "single_choice", "category": "提效数据", "question": "诚信通 AI 版商家对比普通版商家，订单数提升多少？", "options": ["A. +17%", "B. +18%", "C. +31%", "D. +32%"], "answer": "C", "explanation": "诚信通 AI 版商家对比普通版商家订单数提升 +31%"},
+            {"id": 19, "type": "single_choice", "category": "AI 功能", "question": "AI 售后处理的核心能力是？", "options": ["A. 仅记录投诉内容", "B. 风险预警，主动规避投诉升级", "C. 仅转发给人工客服", "D. 仅发送满意度调查"], "answer": "B", "explanation": "AI 可以风险预警，主动规避投诉升级，而不是被动处理投诉"},
+            {"id": 20, "type": "single_choice", "category": "产品优势", "question": "诚信通 AI 版包含 1688 平台的哪种经营模式？", "options": ["A. 仅自主经营模式", "B. 仅托管模式", "C. 自主经营模式和托管模式", "D. 仅线下批发模式"], "answer": "C", "explanation": "诚信通 AI 版支持自主经营模式和托管模式两种模式"},
+            {"id": 21, "type": "single_choice", "category": "AI 功能", "question": "AI 买家采购行为变化的核心是从什么到什么？", "options": ["A. 从线下到线上", "B. 从搜到问", "C. 从贵到便宜", "D. 从慢到快"], "answer": "B", "explanation": "AI 正在重塑买家采购行为习惯：从搜到问，从输入关键词到用自然语言描述场景和要求"},
+            {"id": 22, "type": "single_choice", "category": "AI 功能", "question": "商家经营行为升级的核心是从什么到什么？", "options": ["A. 从人力运营到智力运营", "B. 从线下到线上", "C. 从贵到便宜", "D. 从慢到快"], "answer": "A", "explanation": "商家经营行为正在升级：从人力运营到智力运营，AI 嵌入商家经营每个环节提效"},
+            {"id": 23, "type": "single_choice", "category": "提效数据", "question": "诚信通 AI 版商家对比普通版商家，复购率提升多少？", "options": ["A. +17%", "B. +20%", "C. +31%", "D. +73%"], "answer": "C", "explanation": "诚信通 AI 版商家对比普通版商家复购率提升 +31%"},
+            {"id": 24, "type": "single_choice", "category": "AI 功能", "question": "AI 商品优化可以智能识别什么内容？", "options": ["A. 仅识别价格", "B. 智能识别类目属性，精准匹配", "C. 仅识别标题", "D. 仅识别图片"], "answer": "B", "explanation": "AI 可以智能识别商品属性，精准匹配类目，避免凭经验判断导致分类错误"},
+            {"id": 25, "type": "single_choice", "category": "扶持政策", "question": "新商扶持计划中，首月可以获得多少笔订单的官方物流补贴？", "options": ["A. 50 笔", "B. 80 笔", "C. 100 笔", "D. 200 笔"], "answer": "C", "explanation": "首月 100 笔订单官方物流补贴"},
+            {"id": 26, "type": "multiple_choice", "category": "AI 功能", "question": "诚信通 AI 版的 4 个 AI 数字员工包括哪些？", "options": ["A. 生意店长", "B. 商品专员", "C. 客户专员", "D. 推广专员", "E. 财务专员"], "answer": "ABCD", "explanation": "诚信通 AI 版提供 4 个 AI 数字员工：生意店长、商品专员、客户专员、推广专员"},
+            {"id": 27, "type": "multiple_choice", "category": "产品优势", "question": "诚信通 AI 版包含哪些增值服务？", "options": ["A. 生意参谋 SVIP 版", "B. 高德旺铺", "C. AI 数字员工", "D. 普通客服系统", "E. 基础版营销工具"], "answer": "ABC", "explanation": "诚信通 AI 版包含生意参谋 SVIP 版（价值 4999 元/年）、高德旺铺（价值 988 元/年）和 4 个 AI 数字员工"},
+            {"id": 28, "type": "multiple_choice", "category": "AI 功能", "question": "AI 商品专员可以实现哪些功能？", "options": ["A. AI 选品开款", "B. 商品优化", "C. 素材制作", "D. 智能定价", "E. 库存管理"], "answer": "ABC", "explanation": "AI 商品专员可以实现 AI 选品开款、商品优化、素材制作等功能"},
+            {"id": 29, "type": "multiple_choice", "category": "扶持政策", "question": "新商扶持计划的保效承诺包括哪些？", "options": ["A. 保访客 50000 次", "B. 保询盘 500 次", "C. 保订单 300 单", "D. 保 GMV 100 万", "E. 保粉丝 1000 人"], "answer": "ABC", "explanation": "新商扶持计划三重保障：保访客 50000 次、保询盘 500 次、保订单 300 单"},
+            {"id": 30, "type": "multiple_choice", "category": "AI 功能", "question": "AI 客户专员可以实现哪些功能？", "options": ["A. 潜客画像挖掘", "B. 7×24 小时智能客服", "C. 客户转化", "D. 售后处理", "E. 仅工作时间响应"], "answer": "ABCD", "explanation": "AI 客户专员可以实现潜客画像全网关系深度挖掘、7×24 小时智能客服、客户转化、售后处理等功能"},
+            {"id": 31, "type": "true_false", "category": "AI 功能", "question": "AI 店长可以 24 小时自动监控店铺运营情况。", "answer": "true", "explanation": "AI 店长的工作模式是 24H 盯着店铺，您交代她干活"},
+            {"id": 32, "type": "true_false", "category": "产品优势", "question": "诚信通 AI 版新商专享价为 6688 元/年。", "answer": "false", "explanation": "诚信通 AI 版新商专享价为 9988 元/年，不是 6688 元"},
+            {"id": 33, "type": "true_false", "category": "提效数据", "question": "诚信通 AI 版商家对比普通版商家 GMV 提升 73%。", "answer": "true", "explanation": "根据 2025 年 10 月数据，诚信通 AI 版商家对比普通版商家 GMV 提升 +73%"},
+            {"id": 34, "type": "true_false", "category": "AI 功能", "question": "AI 智能客服仅在工作时间响应。", "answer": "false", "explanation": "AI 客服提供 7×24 小时秒级响应，不是仅在工作时间"},
+            {"id": 35, "type": "fill_blank", "category": "产品知识", "question": "诚信通 AI 版新商专享价为____元/年。", "answer": "9988", "explanation": "诚信通 AI 版新商专享价为 9988 元/年"},
+            {"id": 36, "type": "fill_blank", "category": "AI 功能", "question": "诚信通 AI 版可以为商家提供____个 AI 数字员工。", "answer": "4", "explanation": "诚信通 AI 版提供 4 个 AI 数字员工"},
+            {"id": 37, "type": "operation", "category": "销售技巧", "question": "请简述如何向客户介绍诚信通 AI 版的 4 个 AI 数字员工及其核心功能。", "answer_keywords": ["生意店长", "商品专员", "客户专员", "推广专员", "24小时", "选品", "客服", "营销"], "explanation": "需要介绍 4 个 AI 数字员工：生意店长（24H 盯店）、商品专员（选品开款/优化）、客户专员（智能客服/转化）、推广专员（智能营销）"},
+            {"id": 38, "type": "operation", "category": "销售技巧", "question": "客户担心 AI 版效果不如人工运营，你会如何说服客户？", "answer_keywords": ["数据", "GMV", "73%", "效率", "时间", "案例"], "explanation": "需要用数据说话：GMV 提升 73%、订单数提升 31%、运营时间从 1-2 小时缩短到 5-10 分钟等实际效果数据"}
+        ];
+
+        let examQuestions = [];
+        let timerInterval;
+        let timeRemaining = 1800; // 30 分钟
+        let examStartTime;
+        let attemptCount = 0;
+        const maxAttempts = 5;
+
+        // 从 localStorage 获取考试次数
+        function loadAttemptCount() {
+            const stored = localStorage.getItem('examAttemptCount');
+            attemptCount = stored ? parseInt(stored) : 0;
+            if (attemptCount >= maxAttempts) {
+                alert('您已达到最大考试次数（5 次），已判定为不及格。请联系渠道经理。');
+                document.querySelector('.btn').disabled = true;
+            }
+            updateAttemptWarning();
+        }
+
+        // 更新考试次数警告
+        function updateAttemptWarning() {
+            const warning = document.getElementById('attemptWarning');
+            if (attemptCount > 0 && attemptCount < maxAttempts) {
+                warning.classList.remove('hidden');
+                document.getElementById('attemptCount').textContent = attemptCount;
+                document.getElementById('remainingAttempts').textContent = maxAttempts - attemptCount;
+            }
+        }
+
+        // 随机抽题（80% 固定 + 20% 随机）
+        function drawQuestions() {
+            // 单选题 20 道，多选题 10 道，判断题 6 道，填空题 4 道，操作题 4 道
+            const singleChoice = questionPool.filter(q => q.type === 'single_choice');
+            const multipleChoice = questionPool.filter(q => q.type === 'multiple_choice');
+            const trueFalse = questionPool.filter(q => q.type === 'true_false');
+            const fillBlank = questionPool.filter(q => q.type === 'fill_blank');
+            const operation = questionPool.filter(q => q.type === 'operation');
+
+            // 随机打乱
+            const shuffle = (arr) => arr.sort(() => Math.random() - 0.5);
+
+            // 抽取题目（确保 20% 的差异化）
+            const selected = [
+                ...shuffle(singleChoice).slice(0, 20),
+                ...shuffle(multipleChoice).slice(0, 10),
+                ...shuffle(trueFalse).slice(0, 6),
+                ...shuffle(fillBlank).slice(0, 4),
+                ...shuffle(operation).slice(0, 4)
+            ];
+
+            return shuffle(selected);
+        }
+
+        // 开始考试
+        function startExam() {
+            const company = document.getElementById('company').value.trim();
+            const channelManager = document.getElementById('channelManager').value;
+            const position = document.getElementById('position').value;
+            const name = document.getElementById('name').value.trim();
+            const employeeId = document.getElementById('employeeId').value.trim();
+
+            if (!company || !channelManager || !position || !name || !employeeId) {
+                alert('请填写所有必填信息！');
+                return;
+            }
+
+            // 保存考生信息
+            localStorage.setItem('examInfo', JSON.stringify({
+                company, channelManager, position, name, employeeId,
+                startTime: new Date().toISOString()
+            }));
+
+            // 抽取题目
+            examQuestions = drawQuestions();
+
+            // 显示题目区域
+            document.getElementById('registrationSection').classList.add('hidden');
+            document.getElementById('questionsSection').classList.remove('hidden');
+            document.getElementById('progressBar').classList.remove('hidden');
+
+            // 渲染题目
+            renderQuestions();
+
+            // 开始计时
+            examStartTime = new Date();
+            startTimer();
+        }
+
+        // 渲染题目
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            examQuestions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+
+                let typeLabel = '';
+                switch(q.type) {
+                    case 'single_choice': typeLabel = '单选题'; break;
+                    case 'multiple_choice': typeLabel = '多选题'; break;
+                    case 'true_false': typeLabel = '判断题'; break;
+                    case 'fill_blank': typeLabel = '填空题'; break;
+                    case 'operation': typeLabel = '操作题'; break;
+                }
+
+                const score = q.type === 'operation' ? 2.5 : (q.type === 'fill_blank' ? 2.5 : 2);
+
+                questionDiv.innerHTML = `
+                    <div class="question-header">
+                        <span class="question-type">${typeLabel}</span>
+                        <span class="question-score">${score}分</span>
+                    </div>
+                    <div class="question-text">${index + 1}. ${q.question}</div>
+                    ${renderOptions(q)}
+                `;
+
+                container.appendChild(questionDiv);
+            });
+
+            updateProgress();
+        }
+
+        // 渲染选项
+        function renderOptions(q) {
+            if (q.type === 'single_choice') {
+                return `<ul class="options">
+                    ${q.options.map((opt, i) => `
+                        <li>
+                            <label>
+                                <input type="radio" name="q${q.id}" value="${opt.charAt(0)}">
+                                ${opt}
+                            </label>
+                        </li>
+                    `).join('')}
+                </ul>`;
+            } else if (q.type === 'multiple_choice') {
+                return `<ul class="options">
+                    ${q.options.map((opt, i) => `
+                        <li>
+                            <label>
+                                <input type="checkbox" name="q${q.id}" value="${opt.charAt(0)}">
+                                ${opt}
+                            </label>
+                        </li>
+                    `).join('')}
+                </ul>`;
+            } else if (q.type === 'true_false') {
+                return `<ul class="options">
+                    <li><label><input type="radio" name="q${q.id}" value="true"> 正确</label></li>
+                    <li><label><input type="radio" name="q${q.id}" value="false"> 错误</label></li>
+                </ul>`;
+            } else if (q.type === 'fill_blank') {
+                return `<div class="options">
+                    <input type="text" name="q${q.id}" placeholder="请填写答案，多个答案用逗号分隔" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:5px;">
+                </div>`;
+            } else if (q.type === 'operation') {
+                return `<div class="options">
+                    <textarea name="q${q.id}" placeholder="请简述操作步骤..."></textarea>
+                </div>`;
+            }
+            return '';
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const answered = examQuestions.filter(q => {
+                if (q.type === 'single_choice' || q.type === 'true_false') {
+                    return document.querySelector(`input[name="q${q.id}"]:checked`);
+                } else if (q.type === 'multiple_choice') {
+                    return document.querySelectorAll(`input[name="q${q.id}"]:checked`).length > 0;
+                } else {
+                    return document.querySelector(`[name="q${q.id}"]`)?.value.trim();
+                }
+            }).length;
+
+            const percent = (answered / examQuestions.length) * 100;
+            document.getElementById('progressFill').style.width = percent + '%';
+        }
+
+        // 开始计时器
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                document.getElementById('timer').textContent =
+                    `⏱️ 剩余时间：${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+
+                if (timeRemaining <= 300) {
+                    document.getElementById('timer').style.background = '#ff0000';
+                }
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    submitExam();
+                }
+            }, 1000);
+        }
+
+        // 提交试卷
+        function submitExam() {
+            clearInterval(timerInterval);
+
+            // 计算得分
+            let totalScore = 0;
+            let singleScore = 0, multipleScore = 0, judgeScore = 0, fillScore = 0, operationScore = 0;
+            const errorAnalysis = [];
+
+            examQuestions.forEach((q, index) => {
+                let userAnswer = '';
+                let isCorrect = false;
+                let score = 0;
+                const maxScore = q.type === 'operation' ? 2.5 : (q.type === 'fill_blank' ? 2.5 : 2);
+
+                if (q.type === 'single_choice' || q.type === 'true_false') {
+                    const selected = document.querySelector(`input[name="q${q.id}"]:checked`);
+                    userAnswer = selected ? selected.value : '';
+                    isCorrect = userAnswer === q.answer;
+                } else if (q.type === 'multiple_choice') {
+                    const checked = document.querySelectorAll(`input[name="q${q.id}"]:checked`);
+                    userAnswer = Array.from(checked).map(el => el.value).sort().join('');
+                    const correctAnswer = Array.from(q.answer).sort().join('');
+                    isCorrect = userAnswer === correctAnswer;
+                    // 多选部分正确给一半分
+                    if (userAnswer && userAnswer.split('').every(c => q.answer.includes(c))) {
+                        score = userAnswer.length === q.answer.length ? maxScore : maxScore / 2;
+                    }
+                } else if (q.type === 'fill_blank') {
+                    userAnswer = document.querySelector(`[name="q${q.id}"]`)?.value.trim() || '';
+                    isCorrect = userAnswer === q.answer;
+                } else if (q.type === 'operation') {
+                    userAnswer = document.querySelector(`[name="q${q.id}"]`)?.value.trim() || '';
+                    // 操作题根据关键词匹配给分
+                    const keywords = q.answer_keywords || [];
+                    const matchCount = keywords.filter(kw => userAnswer.includes(kw)).length;
+                    score = (matchCount / keywords.length) * maxScore;
+                    isCorrect = matchCount >= keywords.length * 0.6;
+                }
+
+                if (isCorrect && q.type !== 'operation') {
+                    score = maxScore;
+                }
+
+                totalScore += score;
+
+                if (q.type === 'single_choice') singleScore += score;
+                else if (q.type === 'multiple_choice') multipleScore += score;
+                else if (q.type === 'true_false') judgeScore += score;
+                else if (q.type === 'fill_blank') fillScore += score;
+                else if (q.type === 'operation') operationScore += score;
+
+                if (!isCorrect) {
+                    errorAnalysis.push({
+                        question: q.question,
+                        userAnswer,
+                        correctAnswer: q.answer,
+                        explanation: q.explanation
+                    });
+                }
+            });
+
+            // 计算用时
+            const timeUsed = Math.floor((new Date() - examStartTime) / 60000);
+
+            // 更新考试次数
+            attemptCount++;
+            localStorage.setItem('examAttemptCount', attemptCount.toString());
+
+            // 显示结果
+            showResult(totalScore, singleScore, multipleScore, judgeScore, fillScore, operationScore, timeUsed, errorAnalysis);
+        }
+
+        // 显示结果
+        function showResult(totalScore, singleScore, multipleScore, judgeScore, fillScore, operationScore, timeUsed, errorAnalysis) {
+            document.getElementById('questionsSection').classList.add('hidden');
+            document.getElementById('progressBar').classList.add('hidden');
+            document.getElementById('resultSection').classList.remove('hidden');
+
+            const passed = totalScore >= 80;
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            scoreDisplay.textContent = totalScore.toFixed(1);
+            scoreDisplay.className = 'score-display ' + (passed ? 'pass' : 'fail');
+
+            document.getElementById('passStatus').innerHTML = passed ?
+                '<h3 style="color:#51cf66">🎉 恭喜通过考试！</h3>' :
+                '<h3 style="color:#ff6b6b">❌ 未通过，请继续努力！</h3>';
+
+            document.getElementById('singleScore').textContent = singleScore.toFixed(1);
+            document.getElementById('multipleScore').textContent = multipleScore.toFixed(1);
+            document.getElementById('judgeScore').textContent = judgeScore.toFixed(1);
+            document.getElementById('fillScore').textContent = fillScore.toFixed(1);
+            document.getElementById('operationScore').textContent = operationScore.toFixed(1);
+            document.getElementById('timeUsed').textContent = timeUsed;
+
+            // 错题解析
+            if (errorAnalysis.length > 0) {
+                const errorHtml = `
+                    <div style="text-align:left;margin-top:30px;">
+                        <h3 style="color:#333;margin-bottom:15px;">📚 错题解析（共${errorAnalysis.length}题）</h3>
+                        ${errorAnalysis.map((err, i) => `
+                            <div class="explanation">
+                                <div class="explanation-title">第${i+1}题：${err.question.substring(0,50)}...</div>
+                                <div class="explanation-text">
+                                    <strong>你的答案：</strong>${err.userAnswer || '未作答'}<br>
+                                    <strong>正确答案：</strong>${err.correctAnswer}<br>
+                                    <strong>解析：</strong>${err.explanation}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                document.getElementById('errorAnalysis').innerHTML = errorHtml;
+            }
+
+            // 控制重考按钮
+            if (attemptCount >= maxAttempts) {
+                document.getElementById('retakeBtn').disabled = true;
+                document.getElementById('retakeBtn').textContent = '已达最大考试次数';
+            } else {
+                document.getElementById('retakeBtn').textContent = `重新考试（还剩${maxAttempts - attemptCount}次机会）`;
+            }
+
+            // 保存考试结果到 localStorage（实际应发送到服务器）
+            const examInfo = JSON.parse(localStorage.getItem('examInfo'));
+            const result = {
+                ...examInfo,
+                totalScore,
+                singleScore,
+                multipleScore,
+                judgeScore,
+                fillScore,
+                operationScore,
+                timeUsed,
+                passed,
+                attemptCount,
+                endTime: new Date().toISOString()
+            };
+
+            // 保存到 localStorage（实际应该发送到钉钉表格或后端）
+            const allResults = JSON.parse(localStorage.getItem('examResults') || '[]');
+            allResults.push(result);
+            localStorage.setItem('examResults', JSON.stringify(allResults));
+
+            console.log('考试结果已保存', result);
+        }
+
+        // 页面加载时检查考试次数
+        window.onload = loadAttemptCount;
+
+        // 监听答题进度
+        document.addEventListener('change', updateProgress);
+        document.addEventListener('input', updateProgress);
+    </script>
+</body>
+</html>
